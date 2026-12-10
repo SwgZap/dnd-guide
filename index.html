@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>D&D Гайды для новичков</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #18181b);
+            --text-color: var(--tg-theme-text-color, #f4f4f5);
+            --hint-color: var(--tg-theme-hint-color, #a1a1aa);
+            --card-bg: var(--tg-theme-secondary-bg-color, #27272a);
+            --accent-color: var(--tg-theme-button-color, #e11d48);
+            --accent-text: var(--tg-theme-button-text-color, #ffffff);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 16px;
+            line-height: 1.5;
+        }
+
+        header { margin-bottom: 16px; }
+        h1 { font-size: 22px; margin-bottom: 4px; }
+        .subtitle { font-size: 14px; color: var(--hint-color); }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 15px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--card-bg);
+            color: var(--text-color);
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+        }
+        .tab.active {
+            background: var(--accent-color);
+            color: var(--accent-text);
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .card:active { transform: scale(0.98); }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--hint-color);
+            margin-bottom: 6px;
+        }
+        .card-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .card-desc { font-size: 14px; color: var(--hint-color); }
+
+        /* Экран чтения гайда */
+        #reader-view { display: none; }
+        .back-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+        .article-content h2 { font-size: 20px; margin-bottom: 12px; }
+        .article-content p { margin-bottom: 12px; font-size: 15px; }
+        .article-content ul { margin: 0 0 12px 20px; font-size: 15px; }
+        .article-content li { margin-bottom: 6px; }
+        .tip-box {
+            background: rgba(225, 29, 72, 0.15);
+            border-left: 3px solid var(--accent-color);
+            padding: 12px;
+            border-radius: 8px;
+            margin: 14px 0;
+            font-size: 14px;
+        }
+
+        .community-banner {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px dashed var(--hint-color);
+            text-align: center;
+            font-size: 13px;
+            color: var(--hint-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Главный экран -->
+    <div id="list-view">
+        <header>
+            <h1 id="greeting">Справочник D&D 🎲</h1>
+            <div class="subtitle">База знаний для начинающих искателей приключений</div>
+        </header>
+
+        <input type="text" id="search" class="search-box" placeholder="🔍 Поиск по гайдам (кубики, бой, персонаж)...">
+
+        <div class="tabs" id="tabs">
+            <button class="tab active" data-cat="Все">Все</button>
+            <button class="tab" data-cat="Основы">Основы</button>
+            <button class="tab" data-cat="Персонаж">Персонаж</button>
+            <button class="tab" data-cat="Бой">Бой</button>
+            <button class="tab" data-cat="Избранное">⭐ Избранное</button>
+        </div>
+
+        <div id="cards-container"></div>
+
+        <div class="community-banner">
+            🚀 <b>Скоро в обновлении:</b> публикация пользовательских гайдов и сборок персонажей от игроков сообщества!
+        </div>
+    </div>
+
+    <!-- Экран чтения статьи -->
+    <div id="reader-view">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="back-btn" onclick="closeArticle()">← Назад к списку</button>
+            <button class="back-btn" id="fav-btn" onclick="toggleFav()">☆ В избранное</button>
+        </div>
+        <div id="article-body" class="article-content"></div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand();
+
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('greeting').innerText = `Привет, ${tg.initDataUnsafe.user.first_name}! 🎲`;
+        }
+
+        const guides = [
+            {
+                id: 1,
+                category: "Основы",
+                time: "3 мин чтения",
+                title: "Как играть в D&D: правила за 5 минут",
+                desc: "Базовый цикл игры, роль Мастера и как проходят проверки действий.",
+                content: `
+                    <h2>Как играть в D&D: правила за 5 минут</h2>
+                    <p><b>Dungeons & Dragons</b> — это игра-история, которую вы создаёте вместе с друзьями. Один человек становится <b>Мастером (DM)</b> — он описывает мир и играет за монстров. Остальные управляют своими героями.</p>
+                    <p>Весь игровой процесс строится на простом цикле из 3 шагов:</p>
+                    <ul>
+                        <li><b>1. Мастер описывает ситуацию:</b> «Перед вами закрытая дубовая дверь, из-за неё слышно рычание».</li>
+                        <li><b>2. Игроки говорят, что делают:</b> «Я пытаюсь тихо взломать замок отмычками».</li>
+                        <li><b>3. Бросок кубика:</b> если действие может провалиться, Мастер просит кинуть двадцатигранный кубик (d20).</li>
+                    </ul>
+                    <div class="tip-box"><b>Главное правило:</b> вам не нужно знать все 300 страниц правил. Просто говорите Мастеру, чего хочет ваш герой, а он подскажет, какой кубик бросить.</div>
+                `
+            },
+            {
+                id: 2,
+                category: "Основы",
+                time: "2 мин чтения",
+                title: "Путеводитель по игральным костям (дайсам)",
+                desc: "Зачем нужны d4, d6, d8, d10, d12 и главный кубик d20.",
+                content: `
+                    <h2>Путеводитель по игральным костям</h2>
+                    <p>В D&D используется набор из 7 многогранников. Буква <b>«d»</b> означает <i>dice</i> (кость), а цифра — количество граней:</p>
+                    <ul>
+                        <li><b>d20 (двадцатигранник)</b> — главный кубик в игре. Используется для атак, проверок навыков и спасбросков.</li>
+                        <li><b>d4 (пирамидка)</b> — урон кинжалов и слабых заклинаний.</li>
+                        <li><b>d6 (обычный кубик)</b> — урон короткого меча и огненного шара.</li>
+                        <li><b>d8</b> — урон длинного меча и рапиры.</li>
+                        <li><b>d10 и d12</b> — урон тяжёлого двуручного оружия (секиры, алебарды).</li>
+                    </ul>
+                    <div class="tip-box">Если в правилах написано <b>2d6 + 3</b>, это значит: брось два шестигранных кубика, сложи результаты и прибавь 3.</div>
+                `
+            },
+            {
+                id: 3,
+                category: "Персонаж",
+                time: "5 мин чтения",
+                title: "Создание первого персонажа без боли",
+                desc: "Выбор расы, класса и советы, кем проще всего начать новичку.",
+                content: `
+                    <h2>Создание первого персонажа без боли</h2>
+                    <p>Чтобы собрать героя за 10 минут, пройдите 4 шага:</p>
+                    <ul>
+                        <li><b>1. Выберите расу:</b> определяет внешность и бонусы (Человек, Эльф, Дварф, Тифлинг).</li>
+                        <li><b>2. Выберите класс:</b> это «профессия» героя в бою.</li>
+                        <li><b>3. Распределите характеристики:</b> Сила, Ловкость, Телосложение, Интеллект, Мудрость и Харизма.</li>
+                        <li><b>4. Придумайте характер:</b> почему ваш герой отправился в приключения?</li>
+                    </ul>
+                    <div class="tip-box"><b>Топ-3 класса для первой игры:</b><br>⚔️ <b>Воин</b> — живучий, простой и понятный в бою.<br>🗡️ <b>Плут</b> — мастер скрытности, взлома и критического урона.<br>🔥 <b>Колдун</b> — простой маг с небольшим числом заклинаний.</div>
+                `
+            },
+            {
+                id: 4,
+                category: "Бой",
+                time: "4 мин чтения",
+                title: "Как устроен бой: пошаговая памятка",
+                desc: "Что такое Инициатива и что можно успеть сделать за один ход (6 секунд).",
+                content: `
+                    <h2>Как устроен бой: пошаговая памятка</h2>
+                    <p>Когда начинается сражение, игра переходит в пошаговый режим. Один раунд длится <b>6 секунд</b> игрового времени.</p>
