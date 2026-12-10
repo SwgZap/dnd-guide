@@ -1,296 +1,476 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>D&D Starter — Справочник для новичков</title>
-    <style>
-        :root {
-            --bg-color: #f4f4f5;
-            --text-color: #18181b;
-            --hint-color: #52525b;
-            --card-bg: #ffffff;
-            --border-color: #e4e4e7;
-            --accent-color: #e11d48;
-            --accent-hover: #be123c;
-            --accent-text: #ffffff;
-            --tip-bg: rgba(225, 29, 72, 0.08);
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D&D Гид — для тех, кто только входит в игру</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14100c;
+    --bg2: #1e1812;
+    --panel: #241d15;
+    --line: #3a2e20;
+    --accent: #CD5700;
+    --accent-lt: #e07030;
+    --fg: #e8ddc8;
+    --dim: #a89a80;
+    --parch: #d9c9a3;
+  }
 
-        body.dark {
-            --bg-color: #121215;
-            --text-color: #f4f4f5;
-            --hint-color: #a1a1aa;
-            --card-bg: #1e1e24;
-            --border-color: #2e2e36;
-            --tip-bg: rgba(225, 29, 72, 0.15);
-        }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            transition: background-color 0.2s, color 0.2s;
-        }
+  body {
+    font-family: 'PT Serif', Georgia, serif;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(205, 87, 0, .06), transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(205, 87, 0, .05), transparent 60%),
+      var(--bg);
+    color: var(--fg);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
 
-        .container {
-            max-width: 820px;
-            margin: 0 auto;
-            padding: 24px 16px 48px;
-        }
+  a { color: inherit; text-decoration: none; }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 16px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
 
-        h1 { font-size: 26px; margin-bottom: 4px; }
-        .subtitle { font-size: 15px; color: var(--hint-color); }
+  /* ---------- шапка ---------- */
+  header {
+    background: rgba(20, 16, 12, .96);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
 
-        .header-actions {
-            display: flex;
-            gap: 10px;
-        }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    gap: 16px;
+  }
 
-        .btn {
-            padding: 10px 16px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: 0.15s;
-        }
-        .btn:hover { opacity: 0.85; }
-        .btn-primary {
-            background: var(--accent-color);
-            color: var(--accent-text);
-            border: none;
-        }
-        .btn-primary:hover { background: var(--accent-hover); }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+  }
+  .brand small {
+    display: block;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: .8rem;
+    letter-spacing: 0;
+    color: var(--dim);
+    font-weight: 400;
+  }
 
-        .search-box {
-            width: 100%;
-            padding: 14px 16px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--card-bg);
-            color: var(--text-color);
-            font-size: 15px;
-            margin-bottom: 16px;
-            outline: none;
-        }
-        .search-box:focus { border-color: var(--accent-color); }
+  nav ul {
+    display: flex;
+    list-style: none;
+    gap: 26px;
+  }
 
-        .tabs {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 8px;
-            margin-bottom: 20px;
-        }
-        .tab {
-            padding: 8px 16px;
-            border-radius: 20px;
-            background: var(--card-bg);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            font-size: 14px;
-            white-space: nowrap;
-            cursor: pointer;
-        }
-        .tab.active {
-            background: var(--accent-color);
-            color: var(--accent-text);
-            border-color: var(--accent-color);
-            font-weight: 600;
-        }
+  nav a {
+    font-family: 'Cinzel', serif;
+    font-size: .82rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding: 6px 2px;
+    border-bottom: 2px solid transparent;
+  }
+  nav a:hover { color: var(--accent-lt); border-bottom-color: var(--accent); }
 
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 16px;
-        }
+  /* ---------- hero ---------- */
+  .hero {
+    text-align: center;
+    padding: 110px 0 90px;
+    position: relative;
+  }
 
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 18px;
-            cursor: pointer;
-            transition: transform 0.15s, border-color 0.15s;
-        }
-        .card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent-color);
-        }
-        .card-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: var(--hint-color);
-            margin-bottom: 8px;
-        }
-        .badge {
-            background: var(--tip-bg);
-            color: var(--accent-color);
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-weight: 600;
-        }
-        .card-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-        .card-desc { font-size: 14px; color: var(--hint-color); }
+  .hero::before,
+  .hero::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .hero::before { top: 60px; }
+  .hero::after { bottom: 40px; }
 
-        #reader-view { display: none; }
-        .reader-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .article-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px;
-        }
-        .article-content h2 { font-size: 24px; margin-bottom: 16px; }
-        .article-content p { margin-bottom: 14px; font-size: 16px; }
-        .article-content ul { margin: 0 0 16px 22px; font-size: 16px; }
-        .article-content li { margin-bottom: 8px; }
-        .tip-box {
-            background: var(--tip-bg);
-            border-left: 4px solid var(--accent-color);
-            padding: 14px 16px;
-            border-radius: 8px;
-            margin: 16px 0;
-            font-size: 15px;
-        }
+  .hero .eyebrow {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--accent-lt);
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+  }
 
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 100;
-        }
-        .modal {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            max-width: 520px;
-            width: 100%;
-            padding: 24px;
-        }
-        .modal h2 { font-size: 20px; margin-bottom: 16px; }
-        .form-group { margin-bottom: 14px; }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            color: var(--hint-color);
-            margin-bottom: 6px;
-        }
-        .form-control {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-color);
-            color: var(--text-color);
-            font-family: inherit;
-            font-size: 14px;
-        }
-        textarea.form-control { min-height: 110px; resize: vertical; }
-        .modal-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 18px;
-        }
-    </style>
+  .hero h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 3.1rem;
+    line-height: 1.15;
+    color: var(--parch);
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+    text-shadow: 0 2px 12px rgba(205, 87, 0, .15);
+  }
+  .hero h1 em {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--accent-lt);
+    font-weight: 400;
+  }
+
+  .hero p {
+    font-size: 1.12rem;
+    color: var(--dim);
+    max-width: 560px;
+    margin: 0 auto 38px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .b-main, .b-ghost {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: .9rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 14px 30px;
+    border: 1px solid var(--accent);
+    transition: background .2s, color .2s, transform .15s;
+  }
+
+  .b-main {
+    background: var(--accent);
+    color: #14100c;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #8a3a00;
+  }
+  .b-main:hover { background: var(--accent-lt); transform: translateY(-2px); box-shadow: 0 6px 0 #8a3a00; }
+
+  .b-ghost {
+    color: var(--accent-lt);
+    border-color: var(--line);
+  }
+  .b-ghost:hover { border-color: var(--accent); background: rgba(205, 87, 0, .08); }
+
+  /* ---------- разделитель ---------- */
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto;
+    max-width: 420px;
+    color: var(--accent);
+  }
+  .divider::before,
+  .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  .divider span { font-size: .9rem; letter-spacing: 4px; }
+
+  /* ---------- секции ---------- */
+  section { padding: 70px 0; }
+
+  .h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.9rem;
+    color: var(--parch);
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .lead {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    text-align: center;
+    color: var(--dim);
+    margin-bottom: 50px;
+    font-size: 1.05rem;
+  }
+
+  /* ---------- шаги (асимметричные) ---------- */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 26px;
+    align-items: start;
+  }
+
+  .step {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 30px 26px 28px;
+    position: relative;
+    transition: border-color .2s, transform .2s;
+  }
+  .step:nth-child(1) { transform: rotate(-1.2deg); }
+  .step:nth-child(2) { transform: translateY(-10px); }
+  .step:nth-child(3) { transform: rotate(1.2deg); }
+
+  .step:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px) rotate(0deg);
+    z-index: 2;
+  }
+
+  .step::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 18px; height: 18px;
+    border-top: 2px solid var(--accent);
+    border-left: 2px solid var(--accent);
+  }
+  .step::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 18px; height: 18px;
+    border-bottom: 2px solid var(--accent);
+    border-right: 2px solid var(--accent);
+  }
+
+  .num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.4rem;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 14px;
+    opacity: .85;
+  }
+
+  .step h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 1.08rem;
+    letter-spacing: .5px;
+    color: var(--parch);
+    margin-bottom: 8px;
+  }
+  .step p { color: var(--dim); font-size: .95rem; }
+
+  /* ---------- плитки-разделы ---------- */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+
+  .tile {
+    display: block;
+    background: var(--bg2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 26px 28px;
+    transition: border-color .2s, background .2s, transform .2s;
+    position: relative;
+  }
+  .tile:hover {
+    background: var(--panel);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .tile .mark {
+    font-size: .9rem;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  .tile h3 {
+    font-family: 'Cinzel', serif;
+    color: var(--parch);
+    margin-bottom: 6px;
+    font-size: 1.12rem;
+    letter-spacing: .5px;
+  }
+  .tile p { color: var(--dim); font-size: .92rem; }
+
+  /* ---------- блок для опытных ---------- */
+  .join {
+    border: 1px solid var(--accent);
+    padding: 50px 40px;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(180deg, var(--bg2), var(--panel));
+  }
+  .join::before,
+  .join::after {
+    content: '✦';
+    position: absolute;
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+  .join::before { top: 12px; left: 16px; }
+  .join::after { bottom: 12px; right: 16px; }
+
+  .join h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--parch);
+    font-size: 1.7rem;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .join p {
+    color: var(--dim);
+    max-width: 560px;
+    margin: 0 auto 28px;
+    font-size: 1.02rem;
+  }
+
+  /* ---------- футер ---------- */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 30px 0;
+    text-align: center;
+    color: var(--dim);
+    font-size: .88rem;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+  }
+
+  /* ---------- адаптив ---------- */
+  @media (max-width: 820px) {
+    .steps { grid-template-columns: 1fr; }
+    .step:nth-child(1), .step:nth-child(2), .step:nth-child(3) { transform: none; }
+    .tiles { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.2rem; }
+    .hero { padding: 80px 0 70px; }
+    nav ul { gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    nav a { font-size: .72rem; }
+  }
+
+  @media (max-width: 520px) {
+    .actions { flex-direction: column; }
+    .top { flex-direction: column; align-items: flex-start; }
+  }
+</style>
 </head>
-<body class="dark">
+<body>
 
-    <div class="container">
-        <div id="list-view">
-            <header>
-                <div>
-                    <h1>D&D Starter 🐉</h1>
-                    <div class="subtitle">Интерактивный справочник и база гайдов для новичков</div>
-                </div>
-                <div class="header-actions">
-                    <button class="btn" onclick="toggleTheme()" id="theme-btn">☀️ Светлая тема</button>
-                    <button class="btn btn-primary" onclick="openModal()">+ Добавить гайд</button>
-                </div>
-            </header>
+<header>
+  <div class="wrap top">
+    <div class="brand">D&D Гид <small>для тех, кто только входит в игру</small></div>
+    <nav>
+      <ul>
+        <li><a href="#hero">Главная</a></li>
+        <li><a href="#start">Новичкам</a></li>
+        <li><a href="#sections">Статьи</a></li>
+        <li><a href="#sections">Глоссарий</a></li>
+        <li><a href="#cta">Предложить</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-            <input type="text" id="search" class="search-box" placeholder="🔍 Поиск по гайдам (кубики, бой, персонаж)...">
-
-            <div class="tabs" id="tabs">
-                <button class="tab active" data-cat="Все">Все</button>
-                <button class="tab" data-cat="Основы">Основы</button>
-                <button class="tab" data-cat="Персонаж">Персонаж</button>
-                <button class="tab" data-cat="Бой">Бой</button>
-                <button class="tab" data-cat="От игроков">✍️ От игроков</button>
-                <button class="tab" data-cat="Избранное">⭐ Избранное</button>
-            </div>
-
-            <div id="cards-container" class="cards-grid"></div>
-        </div>
-
-        <div id="reader-view">
-            <div class="reader-header">
-                <button class="btn" onclick="closeArticle()">← Назад к списку</button>
-                <button class="btn" id="fav-btn" onclick="toggleFav()">☆ В избранное</button>
-            </div>
-            <div class="article-box">
-                <div id="article-body" class="article-content"></div>
-            </div>
-        </div>
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="eyebrow">сообщество знаний по D&D</div>
+    <h1>Заходи, искатель.<br><em>Здесь объяснят без занудства.</em></h1>
+    <p>Опытные игроки делятся тем, что знают: понятные гайды, глоссарий терминов и советы — чтобы ты сел за стол уверенно.</p>
+    <div class="actions">
+      <a href="#start" class="b-main">Я новичок</a>
+      <a href="#cta" class="b-ghost">Я опытный игрок</a>
     </div>
+  </div>
+</section>
 
-    <div class="modal-overlay" id="modal-overlay">
-        <div class="modal">
-            <h2>Опубликовать свой гайд</h2>
-            <div class="form-group">
-                <label>Заголовок статьи</label>
-                <input type="text" id="guide-title" class="form-control" placeholder="Например: Как отыгрывать барда">
-            </div>
-            <div class="form-group">
-                <label>Категория</label>
-                <select id="guide-cat" class="form-control">
-                    <option value="От игроков">От игроков</option>
-                    <option value="Основы">Основы</option>
-                    <option value="Персонаж">Персонаж</option>
-                    <option value="Бой">Бой</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Короткое описание для карточки</label>
-                <input type="text" id="guide-desc" class="form-control" placeholder="О чём этот гайд в двух словах">
-            </div>
-            <div class="form-group">
-                <label>Текст гайда</label>
-                <textarea id="guide-text" class="form-control" placeholder="Напишите советы для новичков..."></textarea>
-            </div>
-            <div class="modal-actions">
-                <button class="btn" onclick="closeModal()">Отмена</button>
-                <button class="btn btn-primary" onclick="saveCustomGuide()">Опубликовать</button>
-            </div>
-        </div>
+<section id="start">
+  <div class="wrap">
+    <h2 class="h2">С чего начать</h2>
+    <p class="lead">три шага — и ты уже за столом</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">I</div>
+        <h3>Что это за игра</h3>
+        <p>Короткое введение: как устроен D&D, кто такие мастер и игроки, зачем нужны кубики.</p>
+      </div>
+      <div class="step">
+        <div class="num">II</div>
+        <h3>Первый персонаж</h3>
+        <p>Пошагово: раса, класс, характеристики. Без сложных терминов и лишней математики.</p>
+      </div>
+      <div class="step">
+        <div class="num">III</div>
+        <h3>Своя первая игра</h3>
+        <p>Как найти группу, что взять с собой и чего ждать от первой сессии.</p>
+      </div>
     </div>
+  </div>
+</section>
 
-    <script>
-        const baseGuides = [
-            {
+<section id="sections">
+  <div class="wrap">
+    <div class="divider"><span>✦ ✦ ✦</span></div>
+    <h2 class="h2" style="margin-top: 30px;">Разделы</h2>
+    <p class="lead">всё, что нужно — в одном месте</p>
+    <div class="tiles">
+      <a href="#" class="tile">
+        <div class="mark">⚔</div>
+        <h3>Статьи и гайды</h3>
+        <p>Материалы от опытных игроков: от основ до тонкостей игры.</p>
+      </a>
+      <a href="#" class="tile">
+        <div class="mark">▸</div>
+        <h3>Глоссарий</h3>
+        <p>Все термины D&D простыми словами — не теряйся в разговоре.</p>
+      </a>
+      <a href="#" class="tile">
+        <div class="mark">✦</div>
+        <h3>Советы новичкам</h3>
+        <p>Практические подсказки: как играть, как общаться в группе.</p>
+      </a>
+      <a href="#" class="tile">
+        <div class="mark">✎</div>
+        <h3>Предложить статью</h3>
+        <p>Опытный игрок? Поделись знаниями с сообществом.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="wrap">
+    <div class="join">
+      <h2>Знаешь D&D лучше, чем новичок?</h2>
+      <p>Помоги другим войти в игру. Предложи статью, гайд или совет — мы опубликуем лучшее.</p>
+      <a href="#" class="b-main">Предложить статью</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    D&D Гид — учебный проект, 10 класс · 2026
+  </div>
+</footer>
+
+</body>
+</html>
